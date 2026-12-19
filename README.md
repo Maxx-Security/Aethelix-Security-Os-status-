@@ -1,2 +1,67 @@
-# Aethelix-Security-Os-status-
-Aethelix OS (x86-64 bare-metal) build status &amp; diagnostics — source code kept private.
+
+# Aethelix Security OS
+
+> **A bare-metal, air-gapped 64-bit operating system built from scratch — zero bloated frameworks, zero shortcuts, Ring 0 control.**
+
+---
+
+## 🧠 Why Aethelix Security Exists
+
+Modern operating systems are massive, opaque, and layered with millions of lines of legacy abstraction. You rarely know what is actually running beneath the surface, what hardware is being touched, or where trust boundaries break.
+
+**Aethelix Security OS** is built to strip everything back to first principles:
+* **Total Visibility:** Every byte from the boot sector to the kernel screen is hand-written and understood.
+* **Air-Gapped Security Philosophy:** Designed around minimal attack surface, offline operation, and direct hardware control.
+* **From-Scratch Engineering:** No pre-built bootloader chains (GRUB/Limine), no bloated C standard libraries, no hidden black boxes.
+
+---
+
+## ⚙️ How It Is Being Built
+
+Aethelix is structured as a **flat binary, multi-stage bare-metal build** compiled directly into a bootable disk image (`aethelix_v1.img`) targeting legacy MBR/BIOS boot into 64-bit Long Mode.
+
+### Architecture & Execution Model
+* **Privilege Level:** **Ring 0 Only (Current Stage)** — There is no Ring 3 user space yet. The kernel runs directly in supervisor/kernel mode with direct access to CPU registers, memory, I/O ports, and VGA text memory.
+* **Boot Flow:** `Stage 1 (MBR Bootloader)` → `Stage 2 / 3A (Mode Switch & Setup)` → `64-Bit Long Mode Kernel Handoff`
+* **Primary Workspace:** Consolidated into a clean single-source baseline (`aethelix_v1.asm`), with legacy experiments archived out of the active build tree.
+* **Planned Future Layers:** Custom terminal/shell, graphical interface, custom `"Blood of Death"` kernel fault screen, and isolated execution environments.
+
+---
+
+## 🛠️ Languages, Tools & Environment
+
+| Component | Details |
+| :--- | :--- |
+| **Core Language** | x86 / x86-64 Assembly (bare-metal, flat binary layout) |
+| **Planned Systems Language** | Go (for higher-level OS subsystems once core kernel primitives stabilize) |
+| **Boot Target** | MBR / BIOS → 64-bit Long Mode |
+| **Primary Development File** | `aethelix_v1.asm` *(source kept private)* |
+| **Output Artifact** | `aethelix_v1.img` *(not published)* |
+| **Visual / Asset Tools** | Inkscape, GIMP, Krita (logo & system graphics) |
+| **Development Philosophy** | Solo, bare-metal, hardware-first debugging |
+
+---
+
+## 📊 Current Project Stage (Verified Status)
+
+* **Boot Chain (S1–S3A):** ✅ Verified and stable
+* **64-Bit Long Mode Handoff:** ✅ Kernel enters 64-bit mode cleanly
+* **Interrupts & Timer Hardware (PIT / IRQ0):** ✅ Confirmed active and incrementing (verified via direct row-6 VGA memory debug probe)
+* **On-Screen Tick Display (`ETICKS`):** 🔧 **In Debug** — Hardware timer fires properly, but the `ETICKS` display readout remains zeroed. Isolated to a formatting/register/address-space readout bug in `render_tick_status` / `print_hex64` rather than a PIT or IRQ failure.
+* **User Space (Ring 3):** ⏳ Not started — intentionally deferred until core Ring 0 stability and timer readout are complete.
+
+---
+
+## 🎯 Active Milestone
+
+* **Target:** **December 24, 2026**
+* **Goal:** Finalize and verify the `timer_ticks` (`ETICKS`) readout cleanly on screen inside Ring 0 before expanding into further kernel subsystems.
+
+---
+
+## 🔒 Repository Policy
+
+**This repository is a public status log only.**  
+No `.asm` source files, `.bin` payloads, or bootable `.img` binaries are published here. All core implementation remains private during active development.
+
+follows KISS - Keep it simple stupid 
