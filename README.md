@@ -1,6 +1,9 @@
 
 # Aethelix Security OS
 
+**Creator:** Staryi (`Maxx-Security`)
+
+
 > **A bare-metal, air-gapped 64-bit operating system built from scratch — zero bloated frameworks, zero shortcuts, Ring 0 control.**
 
 ---
