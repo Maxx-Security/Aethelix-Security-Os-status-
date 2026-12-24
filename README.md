@@ -62,6 +62,43 @@ Aethelix is structured as a **flat binary, multi-stage bare-metal build** compil
 
 ---
 
+# Aethelix Security OS
+
+Creator: Staryi (Maxx-Security)
+
+> Bare-metal, air-gapped 64-bit operating system built from scratch — zero bloated frameworks, zero shortcuts, Ring 0 control.
+
+## Aethelix Security Overview
+Aethelix Security is built around deterministic hardware control, minimal attack surface, and offline operation. Instead of relying on pre-built boot chains, heavy runtimes, or opaque abstractions, the system prioritizes direct visibility into state transitions and strict fail-stop boundaries at every handoff.
+
+## Execution Modes (16-bit -> 32-bit -> 64-bit)
+- **16-Bit Mode (Real / Boot Entry):** Initial CPU wake state and firmware handoff where early hardware checks, memory discovery, and initial disk reads occur.
+- **32-Bit Mode (Protected Transition):** Flat-addressing bridge with descriptor/segment enforcement used to stage the move out of legacy real-mode limits.
+- **64-Bit Mode (Long Mode):** Active target architecture for wide registers, paged memory windows, and supervisor-level kernel execution.
+
+## Working & Graph Methods
+- **Serial Trust Chain (Gate Graph):** `Power/Reset -> 16-bit -> 32-bit -> 64-bit -> Kernel Handoff`
+- **Integrity & Abort Graph:** Every handoff acts as a binary gate (`PASS` continues the chain; `FAIL` immediately aborts into the fault/BOD state instead of propagating corrupted state).
+- **Observability Path:** Hardware timer pulses feed a live status display while keeping source internals and binary artifacts private.
+
+## Shell & Ring 0
+- **Ring 0 Execution:** All current kernel logic, interrupt handling, and display routines run directly in supervisor privilege with no Ring 3 user space yet.
+- **`Aeth` Shell Layer:** Planned interactive command interface sitting directly on top of the Ring 0 baseline for hardware checks, diagnostics (`Megatron`), and package-stub workflows (`Aethera`).
+
+## Current State
+- **Boot Chain (S1-S3A):** Verified and stable.
+- **64-Bit Long Mode Handoff:** Clean entry confirmed.
+- **Timer Hardware (PIT / IRQ0):** Active and incrementing.
+- **On-Screen Tick Display (`ETICKS`):** Resolved and displaying live ticks.
+- **Ring 3 User Space:** Deferred until Ring 0 core primitives are locked.
+
+## Pending / Next Up
+- Wire `IRQ1` keyboard input and unmask the controller path.
+- Bring up the `Aeth` command loop inside Ring 0.
+- Add initial `Megatron` diagnostics and `Aethera` stub commands.
+- Complete multi-environment stress verification before any broader release notes.
+
+
 ## 🔒 Repository Policy
 
 **This repository is a public status log only.**  
